@@ -11,12 +11,13 @@
 | [openspec-superpowers-workflow](skills/openspec-superpowers-workflow/SKILL.md) | 新建复杂变更、澄清关键取舍、衔接提案和开发 |
 | [openspec-executing-plans](skills/openspec-executing-plans/SKILL.md) | 执行或恢复已有清单，兼容旧版分组计划 |
 | [openspec-write-plan](skills/openspec-write-plan/SKILL.md) | 细化指定任务的迁移、切换和回滚步骤 |
+| [java-code-review](skills/java-code-review/SKILL.md) | 独立审查 Java 变更，或在复杂任务收尾时按风险自查 |
 
 每个变更只在 `tasks.md` 记录进度。需求明确时跳过 brainstorming。只有明确要求或高风险步骤难以在清单中表达时才补充专项说明。项目内的 AGENTS.md 决定工作目录、测试范围和其他开发约束。
 
 ## 安装
 
-使用支持 Agent Skills 的客户端。目标项目需安装 [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI 并完成初始化。技能借鉴 [Superpowers](https://github.com/obra/superpowers) 的开发方法，直接执行清单无需单独安装 Superpowers。
+使用支持 Agent Skills 的客户端。单独使用 Java 审查技能无需 OpenSpec。使用桥接流程时，目标项目需安装 [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI 并完成初始化。技能借鉴 [Superpowers](https://github.com/obra/superpowers) 的开发方法，直接执行清单无需单独安装 Superpowers。
 
 ### Windows / Codex
 
@@ -38,7 +39,7 @@
 ## 在项目里启用
 
 1. 将 [任务规则](templates/openspec-rules.yaml) 中的 `rules.tasks` 合并进目标项目的 `openspec/config.yaml`，保留已有规则、项目上下文和测试命令。
-2. 需要自动分级时，将 [AGENTS.md 片段](templates/AGENTS.md) 合并到项目根目录的同名文件。只想手动调用时可以跳过。
+2. 需要自动分级时，将 [AGENTS.md 片段](templates/AGENTS.md) 合并到项目根目录的同名文件。只想手动调用时可以跳过。Java 项目还可合并 [Java 日常规范](templates/AGENTS-Java%20Code.md)，按现有框架和构建工具调整。
 3. 从目标项目执行 `openspec list --json`。选择已有变更，将下面的 CHANGE_NAME 换成对应名称，确认输出中的规则和执行状态。
 
 ```powershell
@@ -55,6 +56,12 @@ openspec instructions apply --change CHANGE_NAME --json
 | L3 | 跨模块行为、新业务流程 | 提案与清单，确认后执行 |
 | L4 | 权限、数据迁移、交易一致性、核心状态机 | 在 L3 基础上检查异常与回退，按需补充专项说明 |
 
+## Java 审查
+
+L1、L2 默认局部自检。涉及 Java 代码、测试、SQL 映射、构建或配置的 L3、L4 变更在归档前由主智能体审查一次。L4 额外核对相关高风险路径。纯前端改动跳过 Java 审查。已有用户更新后重新运行安装脚本，并将新版分级规则同步到使用自动分级的项目。
+
+独立请求 Review 时只读。技能根据实际变更选读[专项参考](skills/java-code-review/references/)，按[报告模板](skills/java-code-review/assets/review-template.md)给出位置、触发条件、影响和修复建议。P0 至 P3 依次表示阻断性风险、关键业务错误、局部问题和规范或优化建议。自动审查属于开发收尾，不单独创建任务清单。
+
 ## 调用示例
 
 以下为会话提示词。示例中的变更名应替换成实际名称。
@@ -63,6 +70,7 @@ openspec instructions apply --change CHANGE_NAME --json
 $openspec-superpowers-workflow 设计订单导出权限校验，先给我提案和任务清单。
 $openspec-executing-plans 继续 order-export，从首个未完成任务开始。
 $openspec-write-plan 为 order-export 的 2.1 补充切换和回退步骤，暂不编码。
+$java-code-review 只读审查当前未提交的订单变更，重点检查重复扣减和事务回滚。
 ```
 
 ## 增加自己的技能

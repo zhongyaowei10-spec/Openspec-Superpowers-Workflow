@@ -1,0 +1,4 @@
+interface:
+  display_name: "Java 代码审查"
+  short_description: "按变更风险审查 Java 业务逻辑、数据一致性及测试覆盖"
+  default_prompt: "使用 $java-code-review 只读审查本次 Java 变更，按严重程度报告有证据的问题。"
